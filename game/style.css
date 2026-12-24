@@ -1,0 +1,14 @@
+/* HEADWATER page shell: deep river ink, canvas centred, nothing external. */
+* { box-sizing: border-box; }
+html, body { margin:0; padding:0; background:#071c26; color:#fff3d6;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif; min-height:100vh; }
+#stage { display:flex; flex-direction:column; align-items:center; justify-content:center;
+  min-height:100vh; padding:14px; gap:10px; }
+#game { width:min(1280px,100%); height:auto; aspect-ratio:1280/800;
+  border:2px solid rgba(56,200,240,0.55); border-radius:14px;
+  box-shadow:0 24px 70px rgba(0,0,0,0.55); background:#071c26; }
+#hint { margin:0; font-size:14px; font-weight:600; color:#8fc3d8; text-align:center; }
+body.shot { background:#071c26; }
+body.shot #stage { padding:0; gap:0; min-height:0; }
+body.shot #game { width:1280px; height:800px; border:0; border-radius:0; box-shadow:none; }
+body.shot #hint { display:none; }
