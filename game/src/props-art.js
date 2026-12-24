@@ -26,15 +26,15 @@ HW.drawProps=function(ctx,state,t){
   ctx.fillStyle='#241417';ctx.beginPath();ctx.arc(s.x-8,s.y-2,4,0,7);ctx.arc(s.x+9,s.y-2,4,0,7);ctx.fill();
   ctx.strokeStyle='#5a4420';ctx.lineWidth=5;ctx.beginPath();
   ctx.moveTo(s.x-24,s.y+8);ctx.lineTo(s.x-38,s.y+22);ctx.moveTo(s.x+24,s.y+8);ctx.lineTo(s.x+38,s.y+22);ctx.stroke();});
- // landmark structures at region centers (horizon pull)
+ // landmark structures at region centers (horizon pull in-world)
  HW.REGIONS.forEach(function(reg,i){var c=HW.regionCenter(i);
   var s=HW.toScreen(state,c.x,c.y-9);
-  if(s.x<-160||s.x>1440||s.y<-200||s.y>1000)return;
-  ctx.fillStyle='rgba(8,24,32,0.55)';
-  ctx.beginPath();ctx.moveTo(s.x-90,s.y+70);ctx.lineTo(s.x-30,s.y-60);
-  ctx.lineTo(s.x+6,s.y-20);ctx.lineTo(s.x+44,s.y-96);ctx.lineTo(s.x+96,s.y+70);ctx.closePath();ctx.fill();
-  ctx.fillStyle=reg.accent;ctx.beginPath();ctx.arc(s.x+44,s.y-96,9,0,7);ctx.fill();
-  HW.txt(ctx,reg.landmark.toUpperCase(),s.x,s.y+88,14,'rgba(255,255,255,0.85)','center',800);});
+  if(s.x<-220||s.x>1500||s.y<-260||s.y>1040)return;
+  HW.drawLandmark(ctx,i,s.x,s.y+70,1.15,t);
+  ctx.font='900 14px system-ui, sans-serif';ctx.textAlign='center';
+  ctx.strokeStyle='rgba(6,24,32,0.9)';ctx.lineWidth=5;
+  ctx.strokeText(reg.landmark.toUpperCase(),s.x,s.y+92);
+  HW.txt(ctx,reg.landmark.toUpperCase(),s.x,s.y+92,14,reg.accent,'center',900);});
 };
 HW.drawParticles=function(ctx,state,t){
  var kind=HW.WEATHERS[state.weatherIdx].particle;

@@ -14,6 +14,7 @@ function drainSfx(){
  if(state.events.length>300){state.events=state.events.slice(-150);seenEvents=state.events.length;}}
 function drawPlay(t){
  HW.drawWorld(ctx,state,t);
+ HW.drawHorizon(ctx,state,t);
  HW.drawSluiceBranches(ctx,state,t);
  HW.drawSettlements(ctx,state,t);
  HW.drawProps(ctx,state,t);

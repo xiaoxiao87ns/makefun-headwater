@@ -20,8 +20,9 @@ HW.drawHud=function(ctx,state,t){
  HW.txt(ctx,'Score '+HW.fmt(state.score)+'  Coins '+state.coins+'  Hearts '+state.health,32,700,17,'#ffffff','left',900);
  HW.txt(ctx,'Charted '+HW.chartedCount(state)+'/9 regions \u00b7 Marks '+HW.marksCount(state)+'/144 \u00b7 '+
   (state.player.boat?HW.TOOLS[state.toolIdx].name:'On foot'),32,728,15,'#a7f3d0','left',800);}
- else HW.txt(ctx,'Score '+HW.fmt(state.score)+' \u00b7 Charted '+HW.chartedCount(state)+'/9 \u00b7 Marks '+HW.marksCount(state)+'/144',
-  16,560,16,'#ffffff','left',900);
+ else{HW.box(ctx,10,542,392,36,11,'rgba(6,24,32,0.88)','#38c8f0',2);
+  HW.txt(ctx,'Score '+HW.fmt(state.score)+' \u00b7 Charted '+HW.chartedCount(state)+'/9 \u00b7 Marks '+HW.marksCount(state)+'/144',
+  24,560,16,'#ffffff','left',900);}
  if(state.message&&state.msgT>0){
   HW.box(ctx,340,132,600,44,14,'rgba(6,24,32,0.90)','#2ee6a8',2);
   HW.txt(ctx,state.message,640,154,17,'#ffffff','center',800);}

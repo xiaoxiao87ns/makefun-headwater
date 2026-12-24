@@ -9,12 +9,20 @@ HW.drawPlayer=function(ctx,state,t){
   ctx.strokeStyle='rgba(220,250,255,0.8)';ctx.lineWidth=5;
   for(var i=0;i<3;i++){ctx.beginPath();
    ctx.ellipse(c.x,c.y+52+i*16,66+i*26,13+i*5,0,0.15*Math.PI,0.85*Math.PI);ctx.stroke();}
+  ctx.fillStyle='rgba(255,255,255,0.85)';
+  for(var wf=0;wf<7;wf++){var wa=0.2+wf*0.22;
+   ctx.beginPath();ctx.ellipse(c.x+Math.cos(wa*Math.PI)*104,c.y+62+Math.sin(wa*Math.PI)*30,
+    8,3.4,0,0,7);ctx.fill();}
   // hull
   ctx.fillStyle='#8a4a2a';ctx.beginPath();
   ctx.moveTo(c.x-96,c.y+26);ctx.quadraticCurveTo(c.x,c.y+86,c.x+96,c.y+26);
   ctx.lineTo(c.x+72,c.y+2);ctx.lineTo(c.x-72,c.y+2);ctx.closePath();ctx.fill();
   ctx.fillStyle='#b06a38';ctx.fillRect(c.x-78,c.y-2,156,14);
+  var bl=ctx.createRadialGradient(c.x+88,c.y+14,1,c.x+88,c.y+14,30);
+  bl.addColorStop(0,'rgba(255,230,160,0.95)');bl.addColorStop(1,'rgba(255,209,102,0)');
+  ctx.fillStyle=bl;ctx.beginPath();ctx.arc(c.x+88,c.y+14,30,0,7);ctx.fill();
   ctx.fillStyle='#ffd166';ctx.beginPath();ctx.arc(c.x+88,c.y+14,11,0,7);ctx.fill();
+  ctx.fillStyle='#fff3d6';ctx.beginPath();ctx.arc(c.x+85,c.y+11,4,0,7);ctx.fill();
   // sail
   ctx.strokeStyle='#4a3220';ctx.lineWidth=7;ctx.beginPath();
   ctx.moveTo(c.x+56,c.y+4);ctx.lineTo(c.x+56,c.y-118);ctx.stroke();
@@ -50,6 +58,12 @@ HW.drawPlayer=function(ctx,state,t){
  var orb=ctx.createRadialGradient(sx+p.dir*8,by-92,2,sx+p.dir*8,by-92,24);
  orb.addColorStop(0,'#e8fbff');orb.addColorStop(0.45,'#38c8f0');orb.addColorStop(1,'rgba(11,95,158,0.15)');
  ctx.fillStyle=orb;ctx.beginPath();ctx.arc(sx+p.dir*8,by-92,23,0,7);ctx.fill();
+ ctx.strokeStyle='rgba(255,255,255,0.95)';ctx.lineWidth=2.4;ctx.lineCap='round';
+ for(var sp2=0;sp2<4;sp2++){var sa=t*2.2+sp2*1.7;
+  var spx=sx+p.dir*8+Math.cos(sa)*32,spy=by-92+Math.sin(sa)*26;
+  ctx.beginPath();ctx.moveTo(spx-6,spy);ctx.lineTo(spx+6,spy);
+  ctx.moveTo(spx,spy-6);ctx.lineTo(spx,spy+6);ctx.stroke();}
+ HW.box(ctx,c.x-76,by+78,152,28,10,'rgba(6,24,32,0.85)','#38c8f0',2);
  HW.txt(ctx,'RIVER WARDEN',c.x,by+92,15,'#ffffff','center',900);
 };
 })(typeof window!=='undefined'?window:globalThis);
