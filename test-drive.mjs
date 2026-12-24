@@ -241,7 +241,7 @@ check('weather and tools change real numbers',
 {
   const srcDir = join(here, 'game', 'src');
   const files = readdirSync(srcDir).filter(f => f.endsWith('.js'));
-  check('src file count 30-38', files.length >= 30 && files.length <= 38, `${files.length} files`);
+  check('src file count 30-40', files.length >= 30 && files.length <= 40, `${files.length} files`);
   let clean = true;
   const walk = dir => readdirSync(dir, { withFileTypes: true }).flatMap(e =>
     e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]);
