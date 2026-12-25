@@ -2,7 +2,8 @@
 
 HW.drawTitle=function(ctx,state,t){
  HW.drawWorld(ctx,state,t);HW.drawHorizon(ctx,state,t);HW.drawSluiceBranches(ctx,state,t);
- HW.drawSettlements(ctx,state,t);HW.drawProps(ctx,state,t);HW.drawPlayer(ctx,state,t);
+ HW.drawSettlements(ctx,state,t);HW.drawDestinationVignettes(ctx,state,t);
+ HW.drawProps(ctx,state,t);HW.drawPlayer(ctx,state,t);
  ctx.fillStyle='rgba(4,18,26,0.45)';ctx.fillRect(0,0,1280,800);
  HW.txt(ctx,'HEADWATER',640,128,96,'#ffffff','center',900);
  HW.txt(ctx,'you are the river',640,188,34,'#8fe3ff','center',800);

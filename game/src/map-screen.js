@@ -11,7 +11,7 @@ HW.drawMap=function(ctx,state,t){
   var rx=x+(i%3)*cw,ry=y+Math.floor(i/3)*ch;
   var grad=ctx.createLinearGradient(rx,ry,rx+cw,ry+ch);
   grad.addColorStop(0,reg.ground2);grad.addColorStop(1,reg.ground);
-  ctx.fillStyle=grad;ctx.fillRect(rx,ry,cw-3,ch-3);
+  ctx.fillStyle=grad;ctx.fillRect(rx,ry,cw+1,ch+1);
   HW.drawBiomeTexture(ctx,i,rx,ry+34,cw-3,ch-64,i*13+5,0.85);
   // soft hill shading behind the landmark
   ctx.fillStyle='rgba(6,20,28,0.20)';ctx.beginPath();
@@ -24,8 +24,21 @@ HW.drawMap=function(ctx,state,t){
   var lw=ctx.measureText(reg.landmark).width+26;
   HW.box(ctx,rx+cw/2-lw/2,ry+ch-30,lw,24,9,'rgba(6,24,32,0.78)',reg.accent,1.6);
   HW.txt(ctx,reg.landmark,rx+cw/2,ry+ch-17,14,reg.accent,'center',800);
-  ctx.strokeStyle='rgba(6,24,32,0.55)';ctx.lineWidth=2;
-  ctx.strokeRect(rx+1,ry+1,cw-5,ch-5);}
+ }
+ // soften region seams: wide translucent wavy strokes blend the nine
+ // grounds into one valley instead of a hard 3x3 grid
+ ctx.lineCap='round';
+ [1,2].forEach(function(k){
+  [[x+k*cw,y,x+k*cw,y+h],[x,y+k*ch,x+w,y+k*ch]].forEach(function(ln){
+   var vert=ln[0]===ln[2];
+   [30,14].forEach(function(wd,wi){
+    ctx.strokeStyle=wi?'rgba(255,255,255,0.05)':'rgba(6,20,28,0.16)';
+    ctx.lineWidth=wd;ctx.beginPath();
+    for(var u=0;u<=20;u++){var f=u/20,off=Math.sin(f*9+k*2.4)*7;
+     var bx=vert?ln[0]+off:ln[0]+(ln[2]-ln[0])*f;
+     var by=vert?ln[1]+(ln[3]-ln[1])*f:ln[1]+off;
+     if(u===0)ctx.moveTo(bx,by);else ctx.lineTo(bx,by);}
+    ctx.stroke();});});});
  // sluice deformation zones: flooded lake / bloomed orchard / causeway
  HW.SLUICES.forEach(function(s){
   if(state.sluices[s.id]==='flood'){

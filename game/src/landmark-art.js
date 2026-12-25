@@ -237,11 +237,11 @@ HW.drawHorizon=function(ctx,state,t){
  for(var px2=18;px2<1280;px2+=46){var ph=HW.hash(px2,idx,21);
   pine(ctx,px2,176-ph*22,0.42+ph*0.3,'rgba(8,38,34,0.95)');}
  // the region landmark on the far shore, right of the Cinder banner
- HW.drawLandmark(ctx,idx,940,176,0.92,t);
+ HW.drawLandmark(ctx,idx,922,176,0.92,t);
  ctx.font='900 14px system-ui, sans-serif';ctx.textAlign='center';
  ctx.strokeStyle='rgba(6,24,32,0.9)';ctx.lineWidth=5;
- ctx.strokeText(reg.landmark.toUpperCase(),940,196);
- HW.txt(ctx,reg.landmark.toUpperCase(),940,196,14,reg.accent,'center',900);
+ ctx.strokeText(reg.landmark.toUpperCase(),922,196);
+ HW.txt(ctx,reg.landmark.toUpperCase(),922,196,14,reg.accent,'center',900);
  // shore foam where ridge meets the playfield water/land
  ctx.strokeStyle='rgba(220,250,255,0.55)';ctx.lineWidth=3;ctx.setLineDash([16,12]);
  ctx.beginPath();ctx.moveTo(0,188);

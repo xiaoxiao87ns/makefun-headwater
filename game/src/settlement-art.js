@@ -6,13 +6,30 @@ HW.drawSettlements=function(ctx,state,t){
   if(c.x<-220||c.x>1500||c.y<-220||c.y>1020)return;
   var kind=HW.settlementKind(state,s);
   ctx.fillStyle='rgba(0,0,0,0.28)';ctx.beginPath();ctx.ellipse(c.x,c.y+44,86,18,0,0,7);ctx.fill();
+  // roofs vary by settlement state and per house: ports blue/red,
+  // gardens pink/green, causeways sand/orange, villages mixed; three
+  // roof shapes (gable, hip, flat with awning) cycle through the row
+  var roofs=kind==='PORT'?['#128cc4','#c75146','#4a90a4','#e0a458']:
+   kind==='GARDEN TOWN'?['#f28bb4','#7fb069','#ffb3c8','#4c8a44']:
+   kind==='CAUSEWAY TOWN'?['#e0a458','#c75146','#dcc79e','#ff8c42']:
+   ['#9b5de5','#c75146','#4a90a4','#e0a458','#7fb069','#ef476f'];
   for(var i=0;i<s.houses;i++){
+   var hv=HW.hash(s.id*7+i,3,9);
    var hx=c.x+(i-(s.houses-1)/2)*52,hy=c.y+((i%2)*22-8);
-   var w=48,h=42;
+   var w=44+hv*10,h=38+((hv*53)%10);
    ctx.fillStyle=kind==='PORT'?'#e8dcc0':kind==='GARDEN TOWN'?'#dff0d0':'#e6d7b8';
    ctx.fillRect(hx-w/2,hy-h/2,w,h);
-   ctx.fillStyle=s.roof;ctx.beginPath();
-   ctx.moveTo(hx-w/2-7,hy-h/2);ctx.lineTo(hx,hy-h/2-30);ctx.lineTo(hx+w/2+7,hy-h/2);ctx.closePath();ctx.fill();
+   ctx.fillStyle=roofs[(s.id+i)%roofs.length];ctx.beginPath();
+   var shape=(s.id+i)%3;
+   if(shape===0){ctx.moveTo(hx-w/2-7,hy-h/2);ctx.lineTo(hx,hy-h/2-30);
+    ctx.lineTo(hx+w/2+7,hy-h/2);ctx.closePath();}
+   else if(shape===1){ctx.moveTo(hx-w/2-7,hy-h/2);ctx.lineTo(hx-w/4,hy-h/2-24);
+    ctx.lineTo(hx+w/4,hy-h/2-24);ctx.lineTo(hx+w/2+7,hy-h/2);ctx.closePath();}
+   else{ctx.rect(hx-w/2-5,hy-h/2-11,w+10,11);}
+   ctx.fill();
+   if(shape===2){ctx.fillStyle='rgba(255,255,255,0.85)';
+    for(var aw=0;aw<4;aw++)if(aw%2===0)
+     ctx.fillRect(hx-w/2+aw*w/4,hy-h/2+9,w/4,6);}
    ctx.fillStyle='rgba(255,255,255,0.28)';ctx.fillRect(hx-w/2,hy-h/2,7,h);
    ctx.fillStyle='#7d8894';ctx.fillRect(hx+11,hy-h/2-24,8,15);
    ctx.fillStyle='rgba(240,240,240,0.65)';
@@ -52,11 +69,15 @@ HW.drawSettlements=function(ctx,state,t){
   ctx.fillStyle='#ffd166';ctx.beginPath();ctx.arc(c.x+72,c.y-38,11+Math.sin(t*4+s.id)*1.5,0,7);ctx.fill();
   ctx.fillStyle='#2e6f8e';ctx.beginPath();ctx.arc(c.x-66,c.y+30,13,0,7);ctx.fill();
   ctx.fillStyle='#f2c99a';ctx.beginPath();ctx.arc(c.x-66,c.y+12,9,0,7);ctx.fill();
+  // labels never render under the HUD panels, minimap or choice card
+  var labelY=c.y+104;
+  if(labelY<156||labelY>740||(c.x>960&&labelY<270)||
+     (state.choiceOpen&&labelY>540))return;
   ctx.font='900 17px system-ui, sans-serif';ctx.textAlign='center';
   ctx.strokeStyle='rgba(6,24,32,0.9)';ctx.lineWidth=5;
-  ctx.strokeText(s.name,c.x,c.y+104);
-  HW.txt(ctx,s.name,c.x,c.y+104,17,'#ffffff','center',900);
-  HW.txt(ctx,kind+' \u00b7 '+HW.settlementPrice(state,s)+' coins',c.x,c.y+126,13,
+  ctx.strokeText(s.name,c.x,labelY);
+  HW.txt(ctx,s.name,c.x,labelY,17,'#ffffff','center',900);
+  HW.txt(ctx,kind+' \u00b7 '+HW.settlementPrice(state,s)+' coins',c.x,labelY+22,13,
    kind==='PORT'?'#8fe3ff':kind==='GARDEN TOWN'?'#a7f3c0':'#ffe9a3','center',800);
  });};
 })(typeof window!=='undefined'?window:globalThis);

@@ -5,7 +5,7 @@ HW.drawMinimap=function(ctx,state,x,y,w,h){
  HW.txt(ctx,'VALLEY MAP - M',x+w/2,y-12,15,'#8fe3ff','center',900);
  for(var i=0;i<9;i++){var reg=HW.REGIONS[i];
   ctx.fillStyle=reg.ground2;
-  ctx.fillRect(x+(i%3)*w/3,y+Math.floor(i/3)*h/3,w/3-2,h/3-2);}
+  ctx.fillRect(x+(i%3)*w/3,y+Math.floor(i/3)*h/3,w/3+1,h/3+1);}
  var px=function(wx){return x+wx/108*w;},py=function(wy){return y+wy/72*h;};
  ctx.strokeStyle='#128cc4';ctx.lineWidth=7;ctx.lineCap='round';ctx.beginPath();
  for(var yy=0;yy<=72;yy+=4){var rx=HW.riverX(yy);

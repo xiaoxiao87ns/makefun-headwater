@@ -22,31 +22,6 @@ HW.drawSluiceBranches=function(ctx,state,t){
     ctx.setLineDash([14,16]);ctx.lineDashOffset=-t*46;
     ctx.beginPath();ctx.moveTo(c.x,c.y);ctx.quadraticCurveTo(midx,midy,end.x,end.y);ctx.stroke();
     ctx.setLineDash([]);
-    // destination icon above the numbered disc: barge vs root-bridge + bee
-    var ix=end.x+(br[1]<0?0:-132),iy=end.y-58;
-    ctx.fillStyle='rgba(6,24,32,0.82)';ctx.beginPath();ctx.arc(ix,iy,27,0,7);ctx.fill();
-    ctx.strokeStyle=br[0];ctx.lineWidth=3.4;ctx.stroke();
-    if(br[1]<0){ // barge: hull, cabin, sail, port lantern
-     ctx.fillStyle='#c75146';ctx.beginPath();
-     ctx.moveTo(ix-19,iy+9);ctx.lineTo(ix+19,iy+9);ctx.lineTo(ix+12,iy+19);
-     ctx.lineTo(ix-12,iy+19);ctx.closePath();ctx.fill();
-     ctx.fillStyle='#8a5a33';ctx.fillRect(ix-13,iy-1,15,10);
-     ctx.strokeStyle='#fff3d6';ctx.lineWidth=3;ctx.beginPath();
-     ctx.moveTo(ix+7,iy+8);ctx.lineTo(ix+7,iy-17);ctx.lineTo(ix+19,iy+6);
-     ctx.closePath();ctx.stroke();
-     ctx.fillStyle='#ffd166';ctx.beginPath();ctx.arc(ix-16,iy-6,4,0,7);ctx.fill();
-    }else{ // root-bridge arc with leaves and a bee
-     ctx.strokeStyle='#8a5a33';ctx.lineWidth=6;ctx.lineCap='round';ctx.beginPath();
-     ctx.moveTo(ix-20,iy+14);ctx.quadraticCurveTo(ix,iy-12,ix+20,iy+14);ctx.stroke();
-     ctx.fillStyle='#7fb069';
-     [[-13,-2],[0,-9],[13,-2]].forEach(function(o){
-      ctx.beginPath();ctx.arc(ix+o[0],iy+o[1],6.4,0,7);ctx.fill();});
-     ctx.fillStyle='#ffb3c8';ctx.beginPath();ctx.arc(ix,iy-13,4.4,0,7);ctx.fill();
-     var bx2=ix+15,by2=iy-17+Math.sin(t*4)*2.4;
-     ctx.fillStyle='#ffc93c';ctx.beginPath();ctx.ellipse(bx2,by2,6.4,4.8,0,0,7);ctx.fill();
-     ctx.fillStyle='#3a2a1a';ctx.fillRect(bx2-1.5,by2-4.8,3,9.6);
-     ctx.fillStyle='rgba(255,255,255,0.9)';
-     ctx.beginPath();ctx.ellipse(bx2+1,by2-6.4,4.8,2.8,0,0,7);ctx.fill();}
     ctx.fillStyle=br[0];ctx.beginPath();ctx.arc(end.x,end.y,23,0,7);ctx.fill();
     ctx.strokeStyle='#ffffff';ctx.lineWidth=4;ctx.stroke();
     ctx.font='900 15px system-ui, sans-serif';ctx.textAlign='center';
@@ -78,16 +53,39 @@ HW.drawSluiceBranches=function(ctx,state,t){
    ctx.beginPath();ctx.moveTo(c.x,c.y-6);
    ctx.lineTo(c.x+Math.cos(a)*34,c.y-6+Math.sin(a)*34);ctx.stroke();}
   ctx.fillStyle='#0b5f9e';ctx.beginPath();ctx.arc(c.x,c.y-6,11,0,7);ctx.fill();
-  HW.txt(ctx,s.name.toUpperCase(),c.x,c.y+56,15,'#ffffff','center',900);
+  // name only when it would not sit under HUD, the choice card, or the
+  // warden (the open card already names the focused sluice)
+  var nameY=c.y+56;
+  if(!(state.choiceOpen&&state.choiceSluice===s.id)&&nameY<556&&nameY>150&&
+     !(c.x>980&&nameY<260))
+   HW.txt(ctx,s.name.toUpperCase(),c.x,nameY,15,'#ffffff','center',900);
  });};
+// Destination vignettes, drawn after settlements so no house or label
+// can clip them: barge + fish market west (above its route), root-
+// bridge + bee market east (below, clear of the minimap). Both clamp
+// inside the frame and above the choice card.
+HW.drawDestinationVignettes=function(ctx,state,t){
+ HW.SLUICES.forEach(function(s){
+  var chosen=state.sluices[s.id];
+  var inFocus=state.choiceOpen?state.choiceSluice===s.id:
+   HW.dist(state.player.x,state.player.y,s.x,s.y)<11;
+  if(!inFocus||chosen||state.cinder[s.id])return;
+  [['flood',-7],['feed',7]].forEach(function(br){
+   var end=HW.toScreen(state,s.x+br[1],s.y);
+   var vx=HW.clamp(end.x,112,1168);
+   var vy=br[1]<0?HW.clamp(end.y-93,196,500):HW.clamp(end.y+140,196,500);
+   HW.drawDestination(ctx,br[0],vx,vy,t);});});};
 HW.drawRouteLine=function(ctx,state,t){
  var r=HW.errandRoute(state);if(!r)return;
  var a=HW.toScreen(state,state.player.x,state.player.y);
  var b=HW.toScreen(state,r.target.x,r.target.y);
- ctx.strokeStyle='#ffe9a3';ctx.lineWidth=5;ctx.setLineDash([4,14]);ctx.lineCap='round';
+ ctx.strokeStyle=state.choiceOpen?'rgba(255,233,163,0.4)':'#ffe9a3';
+ ctx.lineWidth=5;ctx.setLineDash([4,14]);ctx.lineCap='round';
  ctx.beginPath();ctx.moveTo(a.x,a.y-40);ctx.lineTo(b.x,b.y-30);ctx.stroke();ctx.setLineDash([]);
+ if(state.choiceOpen)return; // errand panel names the target; keep cover clean
  var ang=Math.atan2(b.y-a.y,b.x-a.x);
- var ax=HW.clamp(b.x,70,1210),ay=HW.clamp(b.y,196,700);
+ var ax=HW.clamp(b.x,90,1190),ay=HW.clamp(b.y,216,690);
+ if(ax>980&&ay<280)return; // never under the minimap
  ctx.save();ctx.translate(ax,ay);ctx.rotate(ang);
  ctx.fillStyle='#ffc93c';ctx.beginPath();ctx.moveTo(22,0);ctx.lineTo(-14,-13);ctx.lineTo(-14,13);ctx.closePath();ctx.fill();
  ctx.restore();

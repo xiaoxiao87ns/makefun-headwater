@@ -31,20 +31,22 @@ HW.drawProps=function(ctx,state,t){
   var s=HW.toScreen(state,c.x,c.y-9);
   if(s.x<-220||s.x>1500||s.y<-260||s.y>1040)return;
   HW.drawLandmark(ctx,i,s.x,s.y+70,1.15,t);
+  var ly=s.y+92;
+  if(ly<150||ly>556||(s.x>880&&ly<270))return; // keep labels out from under HUD/minimap/card
   ctx.font='900 14px system-ui, sans-serif';ctx.textAlign='center';
   ctx.strokeStyle='rgba(6,24,32,0.9)';ctx.lineWidth=5;
-  ctx.strokeText(reg.landmark.toUpperCase(),s.x,s.y+92);
-  HW.txt(ctx,reg.landmark.toUpperCase(),s.x,s.y+92,14,reg.accent,'center',900);});
+  ctx.strokeText(reg.landmark.toUpperCase(),s.x,ly);
+  HW.txt(ctx,reg.landmark.toUpperCase(),s.x,ly,14,reg.accent,'center',900);});
 };
 HW.drawParticles=function(ctx,state,t){
  var kind=HW.WEATHERS[state.weatherIdx].particle;
  ctx.save();
- for(var i=0;i<90;i++){var h1=HW.hash(i,Math.floor(t*2),7),h2=HW.hash(i,5,Math.floor(t));
+ for(var i=0;i<55;i++){var h1=HW.hash(i,Math.floor(t*2),7),h2=HW.hash(i,5,Math.floor(t));
   var x=(h1*1400+t*(kind==='rain'?-260:36))%1320-20;
   var y=(h2*820+t*(kind==='rain'?520:44))%840-20;
   if(kind==='rain'){ctx.strokeStyle='rgba(170,220,255,0.55)';ctx.lineWidth=2;
    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-7,y+22);ctx.stroke();}
-  else if(kind==='petals'){ctx.fillStyle='rgba(255,179,200,0.85)';
+  else if(kind==='petals'){ctx.fillStyle='rgba(255,179,200,0.6)';
    ctx.beginPath();ctx.ellipse(x,y,7,4,h1*3,0,7);ctx.fill();}
   else if(kind==='embers'){ctx.fillStyle='rgba(255,150,60,0.9)';
    ctx.beginPath();ctx.arc(x,y,3,0,7);ctx.fill();}

@@ -3,13 +3,13 @@
 HW.drawHud=function(ctx,state,t){
  var reg=HW.REGIONS[HW.regionAt(state.player.x,state.player.y)];
  // errand tracker top-left
- HW.box(ctx,16,14,392,118,16,'rgba(6,24,32,0.93)','#ffd166',3);
+ HW.box(ctx,16,14,392,122,16,'rgba(6,24,32,0.93)','#ffd166',3);
  HW.txt(ctx,reg.name.toUpperCase()+' \u00b7 '+HW.WEATHERS[state.weatherIdx].name.toUpperCase(),34,38,17,'#8fe3ff','left',900);
  var r=HW.errandRoute(state);
  if(r){HW.txt(ctx,'ERRAND: '+r.errand.title,34,66,19,'#ffffff','left',900);
   HW.txt(ctx,'-> '+r.target.name+' \u00b7 '+Math.round(r.distance)+' leagues \u00b7 '+r.steps+' steps \u00b7 +'+r.errand.reward,
    34,94,16,'#ffe9a3','left',800);
-  HW.txt(ctx,'route line on map and world',34,116,14,'#a7d8e8','left',700);}
+  HW.txt(ctx,'Score '+HW.fmt(state.score)+' \u00b7 Charted '+HW.chartedCount(state)+'/9 \u00b7 Marks '+HW.marksCount(state)+'/144',34,118,14,'#a7d8e8','left',700);}
  else HW.txt(ctx,'Press E at a settlement for an errand',34,72,17,'#ffffff','left',800);
  // Cinder intent banner top-center
  HW.box(ctx,424,14,452,54,14,'rgba(58,22,14,0.94)','#ff8c42',3);
@@ -20,10 +20,8 @@ HW.drawHud=function(ctx,state,t){
  HW.txt(ctx,'Score '+HW.fmt(state.score)+'  Coins '+state.coins+'  Hearts '+state.health,32,700,17,'#ffffff','left',900);
  HW.txt(ctx,'Charted '+HW.chartedCount(state)+'/9 regions \u00b7 Marks '+HW.marksCount(state)+'/144 \u00b7 '+
   (state.player.boat?HW.TOOLS[state.toolIdx].name:'On foot'),32,728,15,'#a7f3d0','left',800);}
- else{HW.box(ctx,10,542,392,36,11,'rgba(6,24,32,0.88)','#38c8f0',2);
-  HW.txt(ctx,'Score '+HW.fmt(state.score)+' \u00b7 Charted '+HW.chartedCount(state)+'/9 \u00b7 Marks '+HW.marksCount(state)+'/144',
-  24,560,16,'#ffffff','left',900);}
- if(state.message&&state.msgT>0){
+ // choice open: score already rides in the errand panel, no extra pill
+ if(state.message&&state.msgT>0&&!state.choiceOpen){
   HW.box(ctx,340,132,600,44,14,'rgba(6,24,32,0.90)','#2ee6a8',2);
   HW.txt(ctx,state.message,640,154,17,'#ffffff','center',800);}
  if(state.dialogue){

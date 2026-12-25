@@ -40,21 +40,36 @@ HW.drawWorld=function(ctx,state,t){
   ctx.beginPath();ctx.moveTo(pa.x,pa.y+26);ctx.quadraticCurveTo(mx,my+26,pb.x,pb.y+26);ctx.stroke();
   ctx.setLineDash([]);});
  // ---- pass 2: contiguous water body ----
+ // One clipped surface, not per-tile fills: clip to the union of water
+ // tiles, then paint a single screen-space gradient with large soft
+ // depth pools and sparkle, so no rectangular seams can appear.
+ ctx.save();ctx.beginPath();
  for(ty=y0;ty<=y1;ty++)for(tx=x0;tx<=x1;tx++){
   if(!isWaterK(tileKind(state,tx,ty)))continue;
-  s=HW.toScreen(state,tx,ty);sx=s.x-32;sy=s.y-32;v=HW.hash(tx,ty,14);
-  var n=0;
-  if(isWaterK(tileKind(state,tx+1,ty)))n++;
-  if(isWaterK(tileKind(state,tx-1,ty)))n++;
-  if(isWaterK(tileKind(state,tx,ty+1)))n++;
-  if(isWaterK(tileKind(state,tx,ty-1)))n++;
-  ctx.fillStyle=n>=4?'#0c74b2':n===3?'#0e7eb8':n===2?'#1288be':'#1896c6';
-  ctx.fillRect(sx,sy,65,65);
-  ctx.fillStyle='rgba(140,225,255,'+(0.02+v*0.04)+')';
-  ctx.beginPath();ctx.ellipse(sx+8+v*50,sy+10+((v*71)%44),58,24,-0.25,0,7);ctx.fill();
-  if(n>=3){ctx.fillStyle='rgba(6,70,120,0.20)';
-   ctx.beginPath();ctx.ellipse(sx+32,sy+38,40,22,0,0,7);ctx.fill();}
- }
+  s=HW.toScreen(state,tx,ty);ctx.rect(s.x-32,s.y-32,65,65);}
+ ctx.clip();
+ var waterGrad=ctx.createLinearGradient(0,0,0,800);
+ waterGrad.addColorStop(0,'#1a9ccf');waterGrad.addColorStop(0.5,'#1288be');
+ waterGrad.addColorStop(1,'#0a6aa8');
+ ctx.fillStyle=waterGrad;ctx.fillRect(0,0,1280,800);
+ for(var pool=0;pool<16;pool++){
+  var pv=HW.hash(pool,Math.floor(p.x/3),Math.floor(p.y/3));
+  var px5=(pv*1490)%1340-30,py5=((pv*977)%860)-30;
+  ctx.fillStyle=pool%3?'rgba(6,70,120,0.16)':'rgba(140,225,255,0.10)';
+  ctx.beginPath();ctx.ellipse(px5,py5,120+pv*130,44+pv*40,-0.22,0,7);ctx.fill();}
+ ctx.strokeStyle='rgba(210,245,255,0.5)';ctx.lineWidth=3;ctx.lineCap='round';
+ for(var streak=0;streak<22;streak++){
+  var sv=HW.hash(streak*3,Math.floor(p.x/2),Math.floor(p.y/2));
+  var sx5=(sv*1510)%1320-20,sy5=((sv*733)%840)-20;
+  ctx.beginPath();ctx.moveTo(sx5,sy5);
+  ctx.quadraticCurveTo(sx5+22,sy5-6,sx5+46,sy5);ctx.stroke();}
+ ctx.strokeStyle='rgba(255,255,255,0.9)';ctx.lineWidth=2.2;
+ for(var spark=0;spark<12;spark++){
+  var kv=HW.hash(spark*7,Math.floor(p.x/2)+31,Math.floor(p.y/2));
+  var kx=(kv*1470)%1300-10,ky=((kv*613)%820)-10;
+  ctx.beginPath();ctx.moveTo(kx-7,ky);ctx.lineTo(kx+7,ky);
+  ctx.moveTo(kx,ky-7);ctx.lineTo(kx,ky+7);ctx.stroke();}
+ ctx.restore();
  // ---- shoreline foam + sandy bank on every water/land edge ----
  for(ty=y0;ty<=y1;ty++)for(tx=x0;tx<=x1;tx++){
   if(!isWaterK(tileKind(state,tx,ty)))continue;
@@ -63,7 +78,7 @@ HW.drawWorld=function(ctx,state,t){
              [-1,0,sx,sy,sx,sy+64],[1,0,sx+64,sy,sx+64,sy+64]];
   edges.forEach(function(e){
    if(isWaterK(tileKind(state,tx+e[0],ty+e[1])))return;
-   ctx.strokeStyle='rgba(232,205,155,0.55)';ctx.lineWidth=6;ctx.lineCap='round';
+   ctx.strokeStyle='rgba(232,205,155,0.4)';ctx.lineWidth=5;ctx.lineCap='round';
    ctx.beginPath();ctx.moveTo(e[2]-e[0]*3,e[3]-e[1]*3);
    ctx.lineTo(e[4]-e[0]*3,e[5]-e[1]*3);ctx.stroke();
    ctx.strokeStyle='rgba(255,255,255,0.78)';ctx.lineWidth=2.6;
@@ -220,12 +235,7 @@ HW.drawWorld=function(ctx,state,t){
     ctx.beginPath();ctx.arc(sx+14+v*36,sy+14+((v*43)%30),3.2,0,7);ctx.fill();}
   }
  }
- ctx.strokeStyle='rgba(255,233,163,0.26)';ctx.lineWidth=3;ctx.setLineDash([10,8]);
- [36,72].forEach(function(bx){var a=HW.toScreen(state,bx,y0),b=HW.toScreen(state,bx,y1);
-  ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();});
- [24,48].forEach(function(by){var a=HW.toScreen(state,x0,by),b=HW.toScreen(state,x1,by);
-  ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();});
- ctx.setLineDash([]);
+ // region borders stay invisible: terrain, not a grid, separates them
 };
 
 // Biome tree variants: pine, terrace shade tree, snow pine, blossom,

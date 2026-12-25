@@ -17,6 +17,7 @@ function drawPlay(t){
  HW.drawHorizon(ctx,state,t);
  HW.drawSluiceBranches(ctx,state,t);
  HW.drawSettlements(ctx,state,t);
+ HW.drawDestinationVignettes(ctx,state,t);
  HW.drawProps(ctx,state,t);
  HW.drawRouteLine(ctx,state,t);
  HW.drawPlayer(ctx,state,t);
